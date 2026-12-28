@@ -14,7 +14,7 @@ def _safe_extract(tf: tarfile.TarFile, dest: str) -> None:
             continue
         target = os.path.realpath(os.path.join(base, m.name))
         if not (target == base or target.startswith(base + os.sep)):
-            raise RuntimeError("unsafe archive path")
+            raise RuntimeError("invalid archive")
         tf.extract(m, base)
 
 
@@ -22,7 +22,6 @@ def main() -> None:
     url = (os.environ.get("BUNDLE_URL") or "").strip()
     token = (os.environ.get("BUILD_TOKEN") or "").strip()
     if not url or not token:
-        print("Missing BUNDLE_URL or BUILD_TOKEN", file=sys.stderr)
         sys.exit(1)
 
     req = urllib.request.Request(
@@ -42,8 +41,6 @@ def main() -> None:
         os.makedirs(static_dir, exist_ok=True)
         with open(os.path.join(static_dir, "logo.jpg"), "wb") as f:
             f.write(base64.b64decode(logo_b64))
-
-    print("Bootstrap complete.")
 
 
 if __name__ == "__main__":
